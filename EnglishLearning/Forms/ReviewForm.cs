@@ -14,88 +14,144 @@ namespace EnglishLearning.Forms
     public partial class ReviewForm : Form
     {
         private readonly List<UserAnswer> _userAnswers;
-        public ReviewForm (List<UserAnswer> userAnswers)
+        private readonly Form _previousForm;
+
+        private List<Panel> _questionPanels = new List<Panel>( );
+
+        public ReviewForm (List<UserAnswer> userAnswers, Form previousForm)
         {
             InitializeComponent( );
+
             _userAnswers = userAnswers;
+            _previousForm = previousForm;
         }
 
         private void ReviewForm_Load (object sender, EventArgs e)
         {
+            SetupLayout( );
             LoadReview( );
         }
 
+        private void SetupLayout ()
+        {
+            // Panel bên phải: các ô vuông câu hỏi
+            flpQuestionMap.Dock = DockStyle.Right;
+            flpQuestionMap.Width = 180;
+            flpQuestionMap.AutoScroll = true;
+            flpQuestionMap.FlowDirection = FlowDirection.LeftToRight;
+            flpQuestionMap.WrapContents = true;
+
+            // Panel bên trái: danh sách review câu hỏi
+            pnlReviewList.Dock = DockStyle.Fill;
+            pnlReviewList.AutoScroll = true;
+        }
 
         private void LoadReview ()
         {
-            flpReview.Controls.Clear( );
+            pnlReviewList.Controls.Clear( );
+            flpQuestionMap.Controls.Clear( );
+            _questionPanels.Clear( );
+
+            int top = 10;
 
             for ( int i = 0; i < _userAnswers.Count; i++ )
             {
-                var item = _userAnswers[i];
-                var question = item.Question;
+                UserAnswer userAnswer = _userAnswers[i];
 
-                Panel panel = new Panel( );
-                panel.Width = flpReview.ClientSize.Width - 30;
-                panel.Height = 180;
-                panel.BorderStyle = BorderStyle.FixedSingle;
-                panel.Margin = new Padding(10);
-                panel.BackColor = item.IsCorrect ? Color.Honeydew : Color.MistyRose;
+                Panel questionPanel = CreateQuestionPanel(userAnswer, i + 1);
 
-                Label lblQuestion = new Label( );
-                lblQuestion.AutoSize = false;
-                lblQuestion.Width = panel.Width - 20;
-                lblQuestion.Height = 40;
-                lblQuestion.Left = 10;
-                lblQuestion.Top = 10;
-                lblQuestion.Font = new Font("Segoe UI", 10, FontStyle.Bold);
-                lblQuestion.Text = $"Câu {i + 1}: {question.Content}";
+                questionPanel.Left = 10;
+                questionPanel.Top = top;
+                questionPanel.Width = pnlReviewList.ClientSize.Width - 35;
+                questionPanel.Height = 190;
+                questionPanel.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
 
-                int answerTop = 55;
+                pnlReviewList.Controls.Add(questionPanel);
+                _questionPanels.Add(questionPanel);
 
-                Label lblA = CreateAnswerLabel("A", question.AnswerA, item.SelectedAnswer, question.CorrectAnswer, panel.Width);
-                lblA.Top = answerTop;
-
-                Label lblB = CreateAnswerLabel("B", question.AnswerB, item.SelectedAnswer, question.CorrectAnswer, panel.Width);
-                lblB.Top = answerTop + 25;
-
-                Label lblC = CreateAnswerLabel("C", question.AnswerC, item.SelectedAnswer, question.CorrectAnswer, panel.Width);
-                lblC.Top = answerTop + 50;
-
-                Label lblD = CreateAnswerLabel("D", question.AnswerD, item.SelectedAnswer, question.CorrectAnswer, panel.Width);
-                lblD.Top = answerTop + 75;
-
-                Label lblResult = new Label( );
-                lblResult.AutoSize = false;
-                lblResult.Width = panel.Width - 20;
-                lblResult.Height = 40;
-                lblResult.Left = 10;
-                lblResult.Top = 130;
-                lblResult.Font = new Font("Segoe UI", 9, FontStyle.Bold);
-
-                if ( item.IsCorrect )
-                {
-                    lblResult.ForeColor = Color.Green;
-                    lblResult.Text = $"Đúng - Bạn chọn: {item.SelectedAnswer}";
-                }
-                else
-                {
-                    lblResult.ForeColor = Color.Red;
-                    lblResult.Text = $"Sai - Bạn chọn: {item.SelectedAnswer} | Đáp án đúng: {question.CorrectAnswer}";
-                }
-
-                panel.Controls.Add(lblQuestion);
-                panel.Controls.Add(lblA);
-                panel.Controls.Add(lblB);
-                panel.Controls.Add(lblC);
-                panel.Controls.Add(lblD);
-                panel.Controls.Add(lblResult);
-
-                flpReview.Controls.Add(panel);
+                top += questionPanel.Height + 10;
             }
+
+            CreateQuestionMap( );
         }
 
-        private Label CreateAnswerLabel (string answerKey, string answerText, string selectedAnswer, string correctAnswer, int panelWidth)
+        private Panel CreateQuestionPanel (UserAnswer userAnswer, int questionNumber)
+        {
+            Panel panel = new Panel( );
+
+            panel.BorderStyle = BorderStyle.FixedSingle;
+            panel.Tag = userAnswer;
+            panel.Height = 190;
+
+            if ( userAnswer.IsCorrect )
+            {
+                panel.BackColor = Color.Honeydew;
+            }
+            else
+            {
+                panel.BackColor = Color.MistyRose;
+            }
+
+            Label lblQuestion = new Label( );
+            lblQuestion.AutoSize = false;
+            lblQuestion.Left = 10;
+            lblQuestion.Top = 10;
+            lblQuestion.Width = 750;
+            lblQuestion.Height = 45;
+            lblQuestion.Font = new Font("Segoe UI", 10, FontStyle.Bold);
+            lblQuestion.Text = $"Câu {questionNumber}: {userAnswer.Question.Content}";
+
+            panel.Controls.Add(lblQuestion);
+
+            Label lblAnswerA = CreateAnswerLabel(
+                "A",
+                userAnswer.Question.AnswerA,
+                userAnswer.SelectedAnswer,
+                userAnswer.Question.CorrectAnswer,
+                750);
+
+            lblAnswerA.Top = 60;
+            panel.Controls.Add(lblAnswerA);
+
+            Label lblAnswerB = CreateAnswerLabel(
+                "B",
+                userAnswer.Question.AnswerB,
+                userAnswer.SelectedAnswer,
+                userAnswer.Question.CorrectAnswer,
+                750);
+
+            lblAnswerB.Top = 85;
+            panel.Controls.Add(lblAnswerB);
+
+            Label lblAnswerC = CreateAnswerLabel(
+                "C",
+                userAnswer.Question.AnswerC,
+                userAnswer.SelectedAnswer,
+                userAnswer.Question.CorrectAnswer,
+                750);
+
+            lblAnswerC.Top = 110;
+            panel.Controls.Add(lblAnswerC);
+
+            Label lblAnswerD = CreateAnswerLabel(
+                "D",
+                userAnswer.Question.AnswerD,
+                userAnswer.SelectedAnswer,
+                userAnswer.Question.CorrectAnswer,
+                750);
+
+            lblAnswerD.Top = 135;
+            panel.Controls.Add(lblAnswerD);
+
+            return panel;
+        }
+
+        private Label CreateAnswerLabel (
+            string answerKey,
+            string answerText,
+            string selectedAnswer,
+            string correctAnswer,
+            int panelWidth)
         {
             Label label = new Label( );
 
@@ -103,7 +159,6 @@ namespace EnglishLearning.Forms
             label.Width = panelWidth - 20;
             label.Height = 22;
             label.Left = 10;
-
             label.Text = $"{answerKey}. {answerText}";
 
             bool isCorrectAnswer = answerKey == correctAnswer;
@@ -132,6 +187,93 @@ namespace EnglishLearning.Forms
 
             return label;
         }
+
+        private void CreateQuestionMap ()
+        {
+            flpQuestionMap.Controls.Clear( );
+
+            for ( int i = 0; i < _userAnswers.Count; i++ )
+            {
+                UserAnswer userAnswer = _userAnswers[i];
+
+                Button btnQuestionBox = new Button( );
+
+                btnQuestionBox.Width = 35;
+                btnQuestionBox.Height = 35;
+                btnQuestionBox.Text = ( i + 1 ).ToString( );
+                btnQuestionBox.Margin = new Padding(5);
+                btnQuestionBox.FlatStyle = FlatStyle.Flat;
+                btnQuestionBox.ForeColor = Color.White;
+                btnQuestionBox.Font = new Font("Segoe UI", 9, FontStyle.Bold);
+
+                if ( userAnswer.IsCorrect )
+                {
+                    btnQuestionBox.BackColor = Color.Green;
+                }
+                else
+                {
+                    btnQuestionBox.BackColor = Color.Red;
+                }
+
+                int questionIndex = i;
+
+                btnQuestionBox.Click += (sender, e) =>
+                {
+                    ScrollToQuestion(questionIndex);
+                };
+
+                flpQuestionMap.Controls.Add(btnQuestionBox);
+            }
+        }
+
+        private void ScrollToQuestion (int questionIndex)
+        {
+            if ( questionIndex < 0 || questionIndex >= _questionPanels.Count )
+                return;
+
+            Panel targetPanel = _questionPanels[questionIndex];
+
+            pnlReviewList.ScrollControlIntoView(targetPanel);
+
+            HighlightCurrentQuestion(targetPanel);
+        }
+
+        private void HighlightCurrentQuestion (Panel selectedPanel)
+        {
+            foreach ( Panel panel in _questionPanels )
+            {
+                UserAnswer userAnswer = panel.Tag as UserAnswer;
+
+                if ( userAnswer == null )
+                    continue;
+
+                if ( userAnswer.IsCorrect )
+                {
+                    panel.BackColor = Color.Honeydew;
+                }
+                else
+                {
+                    panel.BackColor = Color.MistyRose;
+                }
+            }
+
+            selectedPanel.BackColor = Color.LightYellow;
+        }
+
+        private void btnBack_Click (object sender, EventArgs e)
+        {
+            this.Close( );
+        }
+
+        private void ReviewForm_FormClosing (object sender, FormClosingEventArgs e)
+        {
+            if ( _previousForm != null )
+            {
+                _previousForm.Show( );
+            }
+        }
+
+
     }
 }
 

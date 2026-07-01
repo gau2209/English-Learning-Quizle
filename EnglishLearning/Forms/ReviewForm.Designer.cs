@@ -28,47 +28,48 @@
         /// </summary>
         private void InitializeComponent ()
         {
-            this.flpReview = new System.Windows.Forms.FlowLayoutPanel();
-            this.flowLayoutPanel1 = new System.Windows.Forms.FlowLayoutPanel();
-            this.flpReview.SuspendLayout();
+            this.pnlReviewList = new System.Windows.Forms.Panel();
+            this.flpQuestionMap = new System.Windows.Forms.FlowLayoutPanel();
             this.SuspendLayout();
             // 
-            // flpReview
+            // pnlReviewList
             // 
-            this.flpReview.AutoScroll = true;
-            this.flpReview.Controls.Add(this.flowLayoutPanel1);
-            this.flpReview.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.flpReview.FlowDirection = System.Windows.Forms.FlowDirection.TopDown;
-            this.flpReview.Location = new System.Drawing.Point(0, 0);
-            this.flpReview.Name = "flpReview";
-            this.flpReview.Size = new System.Drawing.Size(1076, 555);
-            this.flpReview.TabIndex = 0;
-            this.flpReview.WrapContents = false;
+            this.pnlReviewList.AutoScroll = true;
+            this.pnlReviewList.BackColor = System.Drawing.SystemColors.ActiveCaption;
+            this.pnlReviewList.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.pnlReviewList.Location = new System.Drawing.Point(0, 0);
+            this.pnlReviewList.Name = "pnlReviewList";
+            this.pnlReviewList.Size = new System.Drawing.Size(1076, 555);
+            this.pnlReviewList.TabIndex = 0;
             // 
-            // flowLayoutPanel1
+            // flpQuestionMap
             // 
-            this.flowLayoutPanel1.Location = new System.Drawing.Point(3, 3);
-            this.flowLayoutPanel1.Name = "flowLayoutPanel1";
-            this.flowLayoutPanel1.Size = new System.Drawing.Size(8, 8);
-            this.flowLayoutPanel1.TabIndex = 0;
+            this.flpQuestionMap.AutoScroll = true;
+            this.flpQuestionMap.BackColor = System.Drawing.SystemColors.ControlDarkDark;
+            this.flpQuestionMap.Dock = System.Windows.Forms.DockStyle.Right;
+            this.flpQuestionMap.Location = new System.Drawing.Point(896, 0);
+            this.flpQuestionMap.MaximumSize = new System.Drawing.Size(180, 0);
+            this.flpQuestionMap.Name = "flpQuestionMap";
+            this.flpQuestionMap.Size = new System.Drawing.Size(180, 555);
+            this.flpQuestionMap.TabIndex = 1;
             // 
             // ReviewForm
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.ClientSize = new System.Drawing.Size(1076, 555);
-            this.Controls.Add(this.flpReview);
+            this.Controls.Add(this.flpQuestionMap);
+            this.Controls.Add(this.pnlReviewList);
             this.Name = "ReviewForm";
             this.Text = "ReviewForm";
             this.Load += new System.EventHandler(this.ReviewForm_Load);
-            this.flpReview.ResumeLayout(false);
             this.ResumeLayout(false);
 
         }
 
         #endregion
 
-        private System.Windows.Forms.FlowLayoutPanel flpReview;
-        private System.Windows.Forms.FlowLayoutPanel flowLayoutPanel1;
+        private System.Windows.Forms.Panel pnlReviewList;
+        private System.Windows.Forms.FlowLayoutPanel flpQuestionMap;
     }
 }
